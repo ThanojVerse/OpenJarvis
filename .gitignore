@@ -131,3 +131,11 @@ learning.db
 minion_logs/
 *.oj-debug.json
 oj-debug.*.json
+
+
+# Custom JARVIS local files
+jarvis_memory.json
+jarvis_shot_*.png
+jarvis_photo_*.jpg
+*.mp3
+*.wav

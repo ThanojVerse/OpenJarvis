@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>J.A.R.V.I.S. THANOJ EDITION</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --blue: #00f3ff;
+    --red: #ff1e42;
+    --bg: #03060d;
+    --panel: rgba(8, 16, 32, 0.72);
+    --border-blue: rgba(0, 243, 255, 0.35);
+    --border-red: rgba(255, 30, 66, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    background: radial-gradient(circle at 38% 50%, #09182e 0%, var(--bg) 72%);
+    color: #e6faff;
+    font-family: 'Share Tech Mono', monospace;
+    height: 100vh;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 310px;
+  }
+
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0, 243, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 243, 255, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 24px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-blue);
+    padding-bottom: 10px;
+    z-index: 2;
+  }
+
+  .brand {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    background: linear-gradient(90deg, var(--blue), #ffffff, var(--red));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .clock {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    color: var(--blue);
+    letter-spacing: 2px;
+  }
+
+  .reactor-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #reactor3d {
+    width: 380px;
+    height: 380px;
+    filter: drop-shadow(0 0 28px rgba(0, 243, 255, 0.45));
+  }
+
+  .status-pill {
+    margin-top: 6px;
+    padding: 6px 24px;
+    border-radius: 30px;
+    border: 1px solid var(--blue);
+    background: rgba(0, 243, 255, 0.08);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--blue);
+    box-shadow: 0 0 18px rgba(0, 243, 255, 0.35);
+    transition: all 0.25s ease;
+    z-index: 2;
+  }
+  .status-pill.thinking {
+    border-color: var(--red);
+    color: var(--red);
+    background: rgba(255, 30, 66, 0.14);
+    box-shadow: 0 0 22px rgba(255, 30, 66, 0.55);
+  }
+  .status-pill.speaking {
+    border-color: #ffffff;
+    color: #ffffff;
+    background: rgba(0, 243, 255, 0.25);
+    box-shadow: 0 0 26px rgba(0, 243, 255, 0.75);
+  }
+
+  .console {
+    background: var(--panel);
+    border: 1px solid var(--border-blue);
+    border-left: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 10px 14px;
+    height: 112px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.5;
+    backdrop-filter: blur(8px);
+    z-index: 2;
+  }
+  .log-you { color: var(--red); }
+  .log-jarvis { color: var(--blue); }
+
+  .sidebar {
+    background: linear-gradient(180deg, rgba(10, 18, 36, 0.94), rgba(20, 6, 14, 0.9));
+    border-left: 1px solid var(--border-red);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: -8px 0 30px rgba(255, 30, 66, 0.14);
+    z-index: 2;
+  }
+
+  .sec-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: var(--red);
+    border-bottom: 1px solid rgba(255, 30, 66, 0.35);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+
+  .stat-row { margin-bottom: 10px; }
+  .stat-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .track {
+    width: 100%; height: 6px; background: rgba(255,255,255,0.08);
+    border-radius: 4px; overflow: hidden;
+  }
+  .fill-blue {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--blue), #7cf7ff);
+    box-shadow: 0 0 10px var(--blue);
+    transition: width 0.6s ease;
+  }
+  .fill-red {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--red), #ff6b81);
+    box-shadow: 0 0 10px var(--red);
+    transition: width 0.6s ease;
+  }
+
+  .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+  button {
+    background: rgba(0, 243, 255, 0.08);
+    border: 1px solid var(--border-blue);
+    color: #e6faff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    padding: 8px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s ease;
+  }
+  button:hover {
+    background: rgba(0, 243, 255, 0.24);
+    box-shadow: 0 0 12px rgba(0, 243, 255, 0.5);
+  }
+  button.active {
+    background: rgba(255, 30, 66, 0.26);
+    border-color: var(--red);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(255, 30, 66, 0.55);
+  }
+  button.danger {
+    border-color: var(--border-red);
+    background: rgba(255, 30, 66, 0.14);
+    color: #ffb3be;
+  }
+  button.danger:hover {
+    background: rgba(255, 30, 66, 0.35);
+    box-shadow: 0 0 14px rgba(255, 30, 66, 0.65);
+  }
+</style>
+</head>
+<body>
+
+  <div class="stage">
+    <div class="topbar">
+      <div class="brand">J.A.R.V.I.S. // THANOJ EDITION</div>
+      <div class="clock" id="clock">00:00:00</div>
+    </div>
+
+    <div class="reactor-wrap">
+      <div id="reactor3d"></div>
+      <div id="statusPill" class="status-pill">LISTENING</div>
+    </div>
+
+    <div class="console" id="console">
+      <div class="log-jarvis">JARVIS: Thanoj Edition Online. All systems ready, Boss.</div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div>
+      <div class="sec-title">SYSTEM TELEMETRY</div>
+      <div class="stat-row">
+        <div class="stat-head"><span>CPU LOAD</span><span id="cpuVal">0%</span></div>
+        <div class="track"><div class="fill-blue" id="cpuBar"></div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-head"><span>MEMORY</span><span id="ramVal">0%</span></div>
+        <div class="track"><div class="fill-red" id="ramBar"></div></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">VOICE LANGUAGE</div>
+      <div class="btn-grid">
+        <button id="lang-en" class="active" onclick="setLang('en')">EN</button>
+        <button id="lang-te" onclick="setLang('te')">తెలుగు</button>
+        <button id="lang-ta" onclick="setLang('ta')">தமிழ்</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">QUICK LAUNCH</div>
+      <div class="btn-grid-2">
+        <button onclick="quickCmd('open youtube')">YOUTUBE</button>
+        <button onclick="quickCmd('open whatsapp')">WHATSAPP</button>
+        <button onclick="quickCmd('open chrome')">CHROME</button>
+        <button onclick="quickCmd('open spotify')">SPOTIFY</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-title">SETTINGS</div>
+      <div class="btn-grid-2">
+        <button id="muteBtn" onclick="toggleMute()">MIC: ON</button>
+        <button onclick="clearLog()">CLEAR LOG</button>
+      </div>
+    </div>
+
+    <div style="margin-top:auto;">
+      <button class="danger" style="width:100%;" onclick="shutdownJarvis()">SHUTDOWN SYSTEM</button>
+    </div>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  setInterval(() => {
+    document.getElementById('clock').innerText = new Date().toLocaleTimeString('en-IN', { hour12: false });
+  }, 1000);
+
+  // 8D Holographic Arc Reactor Setup
+  const container = document.getElementById('reactor3d');
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.z = 7.4;
+
+  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  renderer.setSize(380, 380);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  container.appendChild(renderer.domElement);
+
+  const blueWire = new THREE.MeshBasicMaterial({ color: 0x00f3ff, wireframe: true, transparent: true, opacity: 0.9 });
+  const redWire = new THREE.MeshBasicMaterial({ color: 0xff1e42, wireframe: true, transparent: true, opacity: 0.85 });
+  const whiteCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.95 });
+
+  const innerCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 1), whiteCoreMat);
+  scene.add(innerCore);
+
+  const coreShell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 2), blueWire);
+  scene.add(coreShell);
+
+  const outerCage = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45, 0), redWire);
+  scene.add(outerCage);
+
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.045, 12, 64), blueWire);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.055, 12, 64), redWire);
+  const ring3 = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.035, 10, 48), blueWire);
+  const ring4 = new THREE.Mesh(new THREE.TorusGeometry(2.75, 0.025, 8, 80), redWire);
+  scene.add(ring1, ring2, ring3, ring4);
+
+  const pCount = 420;
+  const pGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(pCount * 3);
+  const colors = new Float32Array(pCount * 3);
+  const cBlue = new THREE.Color(0x00f3ff);
+  const cRed = new THREE.Color(0xff1e42);
+
+  for (let i = 0; i < pCount; i++) {
+    const r = 1.6 + Math.random() * 2.2;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos((Math.random() * 2) - 1);
+    pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    pos[i * 3 + 2] = r * Math.cos(phi);
+
+    const col = i % 2 === 0 ? cBlue : cRed;
+    colors[i * 3] = col.r;
+    colors[i * 3 + 1] = col.g;
+    colors[i * 3 + 2] = col.b;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const particles = new THREE.Points(
+    pGeo,
+    new THREE.PointsMaterial({ size: 0.06, vertexColors: true, transparent: true, opacity: 0.9 })
+  );
+  scene.add(particles);
+
+  let currentState = 'LISTENING';
+  let t = 0;
+
+  function animate3D() {
+    requestAnimationFrame(animate3D);
+    const speed = currentState === 'THINKING' ? 2.8 : (currentState === 'SPEAKING' ? 2.0 : 1.0);
+    t += 0.016 * speed;
+
+    camera.position.x = Math.sin(t * 0.45) * 0.85;
+    camera.position.y = Math.sin(t * 0.9) * 0.55;
+    camera.lookAt(0, 0, 0);
+
+    const pulse = 1 + Math.sin(t * 4.5) * (currentState === 'SPEAKING' ? 0.22 : 0.08);
+    innerCore.scale.set(pulse, pulse, pulse);
+    innerCore.rotation.x += 0.04 * speed;
+    innerCore.rotation.y -= 0.03 * speed;
+
+    coreShell.rotation.y += 0.025 * speed;
+    coreShell.rotation.z += 0.015 * speed;
+    outerCage.rotation.x -= 0.018 * speed;
+    outerCage.rotation.y -= 0.022 * speed;
+
+    ring1.rotation.x = t * 1.4;
+    ring1.rotation.y = t * 0.7;
+
+    ring2.rotation.y = -t * 1.2;
+    ring2.rotation.z = t * 0.9;
+
+    ring3.rotation.x = -t * 0.8;
+    ring3.rotation.z = -t * 1.1;
+
+    ring4.rotation.y = t * 0.5;
+    ring4.rotation.x = Math.sin(t * 0.6) * 1.5;
+
+    particles.rotation.y += 0.008 * speed;
+    particles.rotation.z += 0.004 * speed;
+
+    if (currentState === 'THINKING') {
+      coreShell.material.color.setHex(0xff1e42);
+    } else {
+      coreShell.material.color.setHex(0x00f3ff);
+    }
+
+    renderer.render(scene, camera);
+  }
+  animate3D();
+
+  function setStatus(state) {
+    currentState = state;
+    const pill = document.getElementById('statusPill');
+    pill.innerText = state;
+    pill.className = 'status-pill ' + state.toLowerCase();
+  }
+
+  function addLog(who, text) {
+    const c = document.getElementById('console');
+    const div = document.createElement('div');
+    div.className = who === 'YOU' ? 'log-you' : 'log-jarvis';
+    div.innerText = `${who}: ${text}`;
+    c.appendChild(div);
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function updateStats(cpu, ram) {
+    document.getElementById('cpuVal').innerText = cpu + '%';
+    document.getElementById('cpuBar').style.width = cpu + '%';
+    document.getElementById('ramVal').innerText = ram + '%';
+    document.getElementById('ramBar').style.width = ram + '%';
+  }
+
+  function setLang(lang) {
+    ['en','te','ta'].forEach(l => document.getElementById('lang-' + l).classList.remove('active'));
+    document.getElementById('lang-' + lang).classList.add('active');
+    if (window.pywebview) window.pywebview.api.set_lang(lang);
+  }
+
+  function quickCmd(cmd) {
+    addLog('YOU', cmd);
+    if (window.pywebview) window.pywebview.api.run_command(cmd);
+  }
+
+  let muted = false;
+  function toggleMute() {
+    muted = !muted;
+    const btn = document.getElementById('muteBtn');
+    btn.innerText = muted ? 'MIC: OFF' : 'MIC: ON';
+    btn.classList.toggle('active', muted);
+    if (window.pywebview) window.pywebview.api.set_mute(muted);
+  }
+
+  function clearLog() {
+    document.getElementById('console').innerHTML = '';
+  }
+
+  function shutdownJarvis() {
+    if (window.pywebview) window.pywebview.api.shutdown();
+  }
+
+  // Fixed JSON Event Poller (matches jarvis_hud_pro.py)
+  setInterval(async () => {
+    if (window.pywebview && window.pywebview.api && window.pywebview.api.poll_updates) {
+      try {
+        const updates = await window.pywebview.api.poll_updates();
+        for (const ev of updates) {
+          if (ev.type === 'log') addLog(ev.who, ev.text);
+          else if (ev.type === 'status') setStatus(ev.state);
+          else if (ev.type === 'stats') updateStats(ev.cpu, ev.ram);
+        }
+      } catch (e) {}
+    }
+  }, 150);
+</script>
+</body>
+</html>
